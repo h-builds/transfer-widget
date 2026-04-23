@@ -52,7 +52,6 @@ export const handlers = [
   //   )
   // }),
 
-  // GET estado — cicla los estados con cada llamada
   http.get('/api/v1/transfers/:transferId/status', ({ params }) => {
     if (params.transferId !== TRANSFER_ID) {
       return HttpResponse.json({ error: 'TRANSFER_NOT_FOUND' }, { status: 404 })
@@ -62,7 +61,6 @@ export const handlers = [
     return HttpResponse.json(statusSequence[idx])
   }),
 
-  // GET transferencia completa
   http.get('/api/v1/transfers/:transferId', ({ params }) => {
     if (params.transferId !== TRANSFER_ID) {
       return HttpResponse.json({ error: 'TRANSFER_NOT_FOUND' }, { status: 404 })
@@ -70,12 +68,11 @@ export const handlers = [
     return HttpResponse.json(mockTransfer)
   }),
 
-  // POST retry — resetea el ciclo a processing
   http.post('/api/v1/transfers/:transferId/retry', ({ params }) => {
     if (params.transferId !== TRANSFER_ID) {
       return HttpResponse.json({ error: 'TRANSFER_NOT_FOUND' }, { status: 404 })
     }
-    callCount = 1 // vuelve a processing
+    callCount = 1
     return HttpResponse.json({ queued: true, newAttempt: 2 }, { status: 202 })
   }),
 ]
