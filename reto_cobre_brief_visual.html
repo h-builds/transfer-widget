@@ -1,0 +1,554 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --co-bg:#0A0F1E;
+  --co-surface:#111827;
+  --co-card:#1A2235;
+  --co-border:#1E2D45;
+  --co-green:#00D48A;
+  --co-green-dim:#003D26;
+  --co-amber:#F59E0B;
+  --co-amber-dim:#3D2800;
+  --co-red:#F87171;
+  --co-red-dim:#3D0A0A;
+  --co-blue:#60A5FA;
+  --co-blue-dim:#0D2347;
+  --co-gray:#6B7280;
+  --co-gray-dim:#1A1F2B;
+  --co-text:#F1F5F9;
+  --co-muted:#64748B;
+  --co-mono:'IBM Plex Mono',monospace;
+  --co-sans:'Sora',sans-serif;
+}
+body{background:var(--co-bg);font-family:var(--co-sans);color:var(--co-text)}
+.wrap{padding:1.5rem 0;max-width:680px}
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;flex-wrap:wrap;border-bottom:1px solid var(--co-border);padding-bottom:1rem}
+.tab{padding:6px 14px;border-radius:6px;border:1px solid transparent;background:transparent;font-size:12px;font-family:var(--co-sans);color:var(--co-muted);cursor:pointer;transition:all .15s;font-weight:500}
+.tab.active{background:var(--co-blue-dim);color:var(--co-blue);border-color:var(--co-blue)}
+.tab:hover:not(.active){background:var(--co-surface);color:var(--co-text)}
+.sec{display:none}.sec.on{display:block}
+.card{background:var(--co-card);border:1px solid var(--co-border);border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:12px}
+h1{font-size:18px;font-weight:600;color:var(--co-text);margin-bottom:6px}
+h2{font-size:14px;font-weight:600;color:var(--co-text);margin-bottom:8px}
+h3{font-size:11px;font-weight:500;color:var(--co-muted);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px}
+p,li{font-size:13px;color:var(--co-text);line-height:1.65}
+ul{padding-left:1.1rem;list-style:disc;display:flex;flex-direction:column;gap:5px}
+.mono{font-family:var(--co-mono);font-size:12px}
+.code{background:var(--co-bg);border:1px solid var(--co-border);border-radius:8px;padding:14px 16px;font-family:var(--co-mono);font-size:12px;color:#94A3B8;line-height:1.7;margin:8px 0;overflow-x:auto;white-space:pre}
+.badge{display:inline-block;font-size:11px;font-family:var(--co-mono);padding:2px 8px;border-radius:4px;margin-right:4px;margin-bottom:4px;font-weight:500}
+.b-green{background:var(--co-green-dim);color:var(--co-green)}
+.b-amber{background:var(--co-amber-dim);color:var(--co-amber)}
+.b-red{background:var(--co-red-dim);color:var(--co-red)}
+.b-blue{background:var(--co-blue-dim);color:var(--co-blue)}
+.b-gray{background:var(--co-gray-dim);color:var(--co-gray)}
+hr{border:none;border-top:1px solid var(--co-border);margin:14px 0}
+.notice{background:var(--co-blue-dim);border:1px solid var(--co-blue);border-radius:8px;padding:10px 14px;margin:10px 0}
+.notice p{font-size:13px;color:var(--co-blue)}
+.warn{background:var(--co-amber-dim);border:1px solid var(--co-amber);border-radius:8px;padding:10px 14px;margin:10px 0}
+.warn p{font-size:13px;color:var(--co-amber)}
+
+/* === MOCKUP WIDGET === */
+.device{background:var(--co-surface);border:1px solid var(--co-border);border-radius:16px;padding:1.5rem}
+.w-card{background:var(--co-card);border:1px solid var(--co-border);border-radius:12px;padding:1.25rem;margin-bottom:10px}
+.w-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.w-amount{font-size:26px;font-weight:600;color:var(--co-text);font-family:var(--co-mono)}
+.w-currency{font-size:13px;color:var(--co-muted);margin-top:4px}
+.w-to{font-size:13px;color:var(--co-muted);margin-top:2px}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;font-family:var(--co-mono)}
+.sp-pending{background:var(--co-gray-dim);color:var(--co-gray);border:1px solid #374151}
+.sp-processing{background:var(--co-amber-dim);color:var(--co-amber);border:1px solid #78350F}
+.sp-completed{background:var(--co-green-dim);color:var(--co-green);border:1px solid #064E3B}
+.sp-failed{background:var(--co-red-dim);color:var(--co-red);border:1px solid #7F1D1D}
+.dot-pill{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-pending{background:var(--co-gray)}
+.dot-processing{background:var(--co-amber);animation:pulse 1.5s infinite}
+.dot-completed{background:var(--co-green)}
+.dot-failed{background:var(--co-red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.progress-track{height:3px;background:var(--co-border);border-radius:2px;margin:12px 0;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;transition:width .5s}
+.pf-pending{width:8%;background:var(--co-gray)}
+.pf-processing{width:55%;background:var(--co-amber)}
+.pf-completed{width:100%;background:var(--co-green)}
+.pf-failed{width:55%;background:var(--co-red)}
+.meta-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--co-border)}
+.meta-row:last-child{border-bottom:none}
+.meta-label{font-size:12px;color:var(--co-muted)}
+.meta-val{font-size:12px;color:var(--co-text);font-family:var(--co-mono)}
+.timeline-item{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--co-border)}
+.timeline-item:last-child{border-bottom:none}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.tl-text{font-size:12px;color:var(--co-text)}
+.tl-time{font-size:11px;color:var(--co-muted)}
+.retry-btn{width:100%;padding:10px;background:transparent;border:1px solid var(--co-red);color:var(--co-red);border-radius:8px;font-size:13px;font-family:var(--co-sans);cursor:pointer;margin-top:10px;font-weight:500}
+.retry-btn:hover{background:var(--co-red-dim)}
+.skeleton-line{height:12px;background:var(--co-border);border-radius:4px;margin-bottom:8px}
+.degraded-banner{background:var(--co-amber-dim);border:1px solid var(--co-amber);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.degraded-title{font-size:13px;color:var(--co-amber);font-weight:500}
+.degraded-sub{font-size:12px;color:#92400E;margin-top:3px}
+
+/* === ESTADOS MAP === */
+.states-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.state-card{background:var(--co-card);border:1px solid var(--co-border);border-radius:10px;padding:12px 14px}
+.state-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.state-label{font-size:13px;font-weight:600;font-family:var(--co-mono)}
+.state-field{display:flex;gap:6px;padding:3px 0;font-size:12px}
+.sf-key{color:var(--co-muted);min-width:90px;flex-shrink:0}
+.sf-val{color:var(--co-text);font-family:var(--co-mono)}
+.sf-opt{color:var(--co-muted);font-style:italic}
+.flow-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}
+.flow-state{padding:6px 14px;border-radius:6px;font-size:12px;font-family:var(--co-mono);font-weight:500}
+.flow-arrow{color:var(--co-muted);font-size:14px}
+.flow-or{font-size:11px;color:var(--co-muted);padding:4px 6px}
+.api-card{background:var(--co-bg);border:1px solid var(--co-border);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.api-method{display:inline-block;font-size:11px;font-family:var(--co-mono);padding:2px 6px;border-radius:4px;margin-right:8px;font-weight:500}
+.m-get{background:#0D2347;color:var(--co-blue)}
+.m-post{background:#1A3D1A;color:#4ADE80}
+.api-path{font-size:13px;font-family:var(--co-mono);color:var(--co-text)}
+.api-resp{font-size:12px;color:var(--co-muted);margin-top:6px;padding-left:4px}
+.resp-line{display:flex;gap:8px;align-items:baseline;margin-top:4px}
+.resp-code{font-family:var(--co-mono);font-size:12px;min-width:32px}
+.resp-green{color:var(--co-green)}
+.resp-amber{color:var(--co-amber)}
+.resp-red{color:var(--co-red)}
+.resp-gray{color:var(--co-gray)}
+.checklist-item{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--co-border)}
+.checklist-item:last-child{border-bottom:none}
+.ci-icon{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--co-border);flex-shrink:0;margin-top:1px}
+.ci-text{font-size:13px;color:var(--co-text)}
+.ci-sub{font-size:12px;color:var(--co-muted);margin-top:2px}
+.phase-block{background:var(--co-card);border:1px solid var(--co-border);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.phase-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--co-border)}
+.phase-n{width:22px;height:22px;border-radius:50%;background:var(--co-blue-dim);color:var(--co-blue);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.phase-title{font-size:13px;font-weight:600;color:var(--co-text);flex:1}
+.phase-time{font-size:12px;font-family:var(--co-mono);color:var(--co-muted)}
+.phase-body{padding:12px 14px}
+.rb-row{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--co-border)}
+.rb-row:last-child{border-bottom:none}
+.rb-text{flex:1;font-size:12px;color:var(--co-text)}
+.rb-hint{font-size:11px;color:var(--co-muted);margin-top:2px}
+.rb-pts{font-size:12px;font-family:var(--co-mono);color:var(--co-blue);white-space:nowrap;min-width:40px;text-align:right}
+.surprise-block{background:var(--co-amber-dim);border:1px solid var(--co-amber);border-radius:10px;padding:12px 14px;margin-top:10px}
+.surprise-head{font-size:13px;font-weight:600;color:var(--co-amber);margin-bottom:8px}
+.surprise-body{font-size:13px;color:#D97706;line-height:1.6;font-style:italic}
+</style>
+
+<div class="wrap">
+<div class="tabs">
+  <button class="tab active" onclick="show('brief')">Historia de usuario</button>
+  <button class="tab" onclick="show('estados')">Contratos + API</button>
+  <button class="tab" onclick="show('mockup')">Mockup del widget</button>
+  <button class="tab" onclick="show('fases')">Fases + rúbrica</button>
+</div>
+
+<!-- ===== BRIEF ===== -->
+<div id="brief" class="sec on">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <div style="background:var(--co-blue-dim);border:1px solid var(--co-blue);border-radius:6px;padding:4px 10px;font-size:11px;font-family:var(--co-mono);color:var(--co-blue)">COBRE-FE-411</div>
+      <div style="font-size:12px;color:var(--co-muted)">Senior Frontend Engineer · Reto técnico · 30 min</div>
+    </div>
+    <h1>Transfer Status Widget</h1>
+    <p style="color:var(--co-muted);margin-bottom:1rem">Como tesorero de una empresa, quiero ver el estado actual de una transferencia en tiempo real, para saber si el pago llegó sin tener que llamar a soporte.</p>
+
+    <div class="notice"><p>Puedes usar cualquier herramienta de AI (Cursor, Claude, Copilot) como lo harías en tu día a día. Al cerrar cada fase te pregunto qué le pediste a la AI y qué cambiaste.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Stack y restricciones</h2>
+    <h3>Obligatorio</h3>
+    <div style="margin-bottom:8px">
+      <span class="badge b-blue">Vue 3 + script setup</span>
+      <span class="badge b-blue">TypeScript strict</span>
+      <span class="badge b-blue">Pinia</span>
+      <span class="badge b-blue">Axios</span>
+    </div>
+    <h3>Arquitectura (no negociable)</h3>
+    <ul>
+      <li>El cliente HTTP vive en un <span class="mono">Repository</span> — el componente nunca llama a axios directamente</li>
+      <li>El polling vive en un <span class="mono">composable</span>, no en el store ni en el componente</li>
+      <li>El store de Pinia solo maneja estado — no hace requests (excepto <span class="mono">triggerRetry</span>)</li>
+      <li>Sin <span class="mono">any</span> — TypeScript estricto en todo lo que escribas</li>
+    </ul>
+    <h3>No se pide</h3>
+    <div style="margin-top:4px">
+      <span class="badge b-gray">CSS production-ready</span>
+      <span class="badge b-gray">Tests</span>
+      <span class="badge b-gray">Auth real</span>
+      <span class="badge b-gray">i18n</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Criterio de done</h2>
+    <div style="display:flex;flex-direction:column;gap:0">
+      <div class="checklist-item">
+        <div class="ci-icon"></div>
+        <div><div class="ci-text">Los 4 estados se renderizan correctamente: <span class="mono">pending</span>, <span class="mono">processing</span>, <span class="mono">completed</span>, <span class="mono">failed</span></div></div>
+      </div>
+      <div class="checklist-item">
+        <div class="ci-icon"></div>
+        <div><div class="ci-text">Polling cada 4 segundos — para automáticamente al completar o fallar</div><div class="ci-sub">el mock cicla los estados, vas a ver la transición en tiempo real</div></div>
+      </div>
+      <div class="checklist-item">
+        <div class="ci-icon"></div>
+        <div><div class="ci-text">Si <span class="mono">failed.retryable === true</span>, aparece un botón "Reintentar" que dispara la acción del store</div></div>
+      </div>
+      <div class="checklist-item">
+        <div class="ci-icon"></div>
+        <div><div class="ci-text">Al desmontar el componente, el polling para — sin memory leaks</div></div>
+      </div>
+      <div class="checklist-item">
+        <div class="ci-icon"></div>
+        <div><div class="ci-text">El store acumula el historial de snapshots de estado</div></div>
+      </div>
+      <div class="checklist-item">
+        <div class="ci-icon"></div>
+        <div><div class="ci-text">Si recibe 3 errores 503 consecutivos, entra en modo degradado — muestra último estado conocido + mensaje de error</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Estructura base del proyecto</h2>
+    <p style="color:var(--co-muted);margin-bottom:10px">Ya está montada. Los archivos marcados con <span style="color:var(--co-green)" class="mono">✓ listo</span> los tienes implementados. Los marcados con <span style="color:var(--co-amber)" class="mono">→ tu turno</span> son los que debes construir.</p>
+    <div class="code">src/
+├── types/
+│   └── transfer.ts              <span style="color:var(--co-green)">✓ contratos listos — no modificar</span>
+│
+├── http/
+│   └── axiosClient.ts           <span style="color:var(--co-green)">✓ instancia base + interceptores</span>
+│
+├── repositories/
+│   ├── ITransferRepository.ts   <span style="color:var(--co-green)">✓ interfaz definida</span>
+│   └── TransferRepository.ts    <span style="color:var(--co-amber)">→ implementar los 3 métodos</span>
+│
+├── composables/
+│   └── useTransferStatus.ts     <span style="color:var(--co-amber)">→ polling + cleanup + degraded</span>
+│
+├── stores/
+│   └── transferStore.ts         <span style="color:var(--co-amber)">→ estado + historial + retry</span>
+│
+├── components/
+│   └── TransferStatusWidget.vue <span style="color:var(--co-amber)">→ el componente principal</span>
+│
+└── mocks/                       <span style="color:var(--co-green)">✓ MSW ya corriendo</span></div>
+  </div>
+</div>
+
+<!-- ===== ESTADOS ===== -->
+<div id="estados" class="sec">
+  <div class="card">
+    <h2>Tipo <span class="mono">TransferStatus</span> — discriminated union</h2>
+    <p style="color:var(--co-muted);margin-bottom:12px">El campo <span class="mono">status</span> es el discriminador. Úsalo para narrowing en el template y en el composable.</p>
+    <div class="states-grid">
+      <div class="state-card" style="border-color:#374151">
+        <div class="state-header">
+          <div class="dot-pill dot-pending"></div>
+          <span class="state-label" style="color:var(--co-gray)">pending</span>
+        </div>
+        <div class="state-field"><span class="sf-key">createdAt</span><span class="sf-val">string (ISO)</span></div>
+        <div class="state-field"><span class="sf-key">estimatedAt</span><span class="sf-opt">string? (ISO)</span></div>
+      </div>
+      <div class="state-card" style="border-color:#78350F">
+        <div class="state-header">
+          <div class="dot-pill dot-processing"></div>
+          <span class="state-label" style="color:var(--co-amber)">processing</span>
+        </div>
+        <div class="state-field"><span class="sf-key">startedAt</span><span class="sf-val">string (ISO)</span></div>
+        <div class="state-field"><span class="sf-key">attempt</span><span class="sf-val">1 | 2 | 3</span></div>
+        <div class="state-field"><span class="sf-key">bankRef</span><span class="sf-opt">string? (tarde)</span></div>
+      </div>
+      <div class="state-card" style="border-color:#064E3B">
+        <div class="state-header">
+          <div class="dot-pill dot-completed"></div>
+          <span class="state-label" style="color:var(--co-green)">completed</span>
+        </div>
+        <div class="state-field"><span class="sf-key">completedAt</span><span class="sf-val">string (ISO)</span></div>
+        <div class="state-field"><span class="sf-key">txId</span><span class="sf-val">"TXN-2024-…-CO"</span></div>
+        <div class="state-field"><span class="sf-key">amount</span><span class="sf-val">number</span></div>
+        <div class="state-field"><span class="sf-key">currency</span><span class="sf-val">'COP'|'USD'|'MXN'</span></div>
+      </div>
+      <div class="state-card" style="border-color:#7F1D1D">
+        <div class="state-header">
+          <div class="dot-pill dot-failed"></div>
+          <span class="state-label" style="color:var(--co-red)">failed</span>
+        </div>
+        <div class="state-field"><span class="sf-key">failedAt</span><span class="sf-val">string (ISO)</span></div>
+        <div class="state-field"><span class="sf-key">reason</span><span class="sf-val">string (UI-ready)</span></div>
+        <div class="state-field"><span class="sf-key">code</span><span class="sf-val">"INSUFF_FUNDS"…</span></div>
+        <div class="state-field"><span class="sf-key">retryable</span><span class="sf-val">boolean ← clave</span></div>
+      </div>
+    </div>
+    <h3>Flujo de estados</h3>
+    <div class="flow-row">
+      <div class="flow-state" style="background:var(--co-gray-dim);color:var(--co-gray)">pending</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-state" style="background:var(--co-amber-dim);color:var(--co-amber)">processing</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-state" style="background:var(--co-green-dim);color:var(--co-green)">completed</div>
+    </div>
+    <div class="flow-row" style="margin-top:2px">
+      <span style="font-size:12px;color:var(--co-muted);min-width:90px">o también:</span>
+      <div class="flow-state" style="background:var(--co-amber-dim);color:var(--co-amber)">processing</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-state" style="background:var(--co-red-dim);color:var(--co-red)">failed</div>
+      <span class="flow-arrow" style="font-size:12px">si retryable</span>
+      <span class="flow-arrow">→</span>
+      <div class="flow-state" style="background:var(--co-amber-dim);color:var(--co-amber)">processing</div>
+    </div>
+    <div style="font-size:12px;color:var(--co-muted);margin-top:8px">El polling para automáticamente al llegar a <span class="mono" style="color:var(--co-green)">completed</span> o <span class="mono" style="color:var(--co-red)">failed</span> (terminales).</div>
+  </div>
+
+  <div class="card">
+    <h2>Endpoints del API</h2>
+    <div class="api-card">
+      <div><span class="api-method m-get">GET</span><span class="api-path">/api/v1/transfers/:transferId</span></div>
+      <div class="api-resp">
+        <div class="resp-line"><span class="resp-code resp-green">200</span><span style="font-size:12px;color:var(--co-muted)">Transfer completo — llamar una vez al montar</span></div>
+        <div class="resp-line"><span class="resp-code resp-red">404</span><span style="font-size:12px;color:var(--co-muted)">{ error: 'TRANSFER_NOT_FOUND' }</span></div>
+      </div>
+    </div>
+    <div class="api-card">
+      <div><span class="api-method m-get">GET</span><span class="api-path">/api/v1/transfers/:transferId/status</span></div>
+      <div class="api-resp">
+        <div class="resp-line"><span class="resp-code resp-green">200</span><span style="font-size:12px;color:var(--co-muted)">TransferStatus — polling cada 4s</span></div>
+        <div class="resp-line"><span class="resp-code resp-amber">503</span><span style="font-size:12px;color:var(--co-muted)">{ error: 'SERVICE_UNAVAILABLE', retryAfter: 30 } — 3 consecutivos → degraded</span></div>
+        <div class="resp-line"><span class="resp-code resp-red">404</span><span style="font-size:12px;color:var(--co-muted)">{ error: 'TRANSFER_NOT_FOUND' }</span></div>
+      </div>
+    </div>
+    <div class="api-card">
+      <div><span class="api-method m-post">POST</span><span class="api-path">/api/v1/transfers/:transferId/retry</span></div>
+      <div class="api-resp">
+        <div class="resp-line"><span class="resp-code resp-green">202</span><span style="font-size:12px;color:var(--co-muted)">{ queued: true, newAttempt: number } — reanudar polling</span></div>
+        <div class="resp-line"><span class="resp-code resp-amber">409</span><span style="font-size:12px;color:var(--co-muted)">{ error: 'ALREADY_PROCESSING' }</span></div>
+      </div>
+    </div>
+    <div class="notice" style="margin-top:12px"><p>El mock ya está corriendo con MSW. El endpoint de status cicla los estados automáticamente: pending → processing (attempt 1) → processing (attempt 2) → completed. Verás las transiciones en tiempo real mientras desarrollas.</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Interfaz del Repository — ya está definida</h2>
+    <div class="code">interface ITransferRepository {
+  getTransfer(transferId: string): Promise&lt;Transfer&gt;
+  getStatus(transferId: string):   Promise&lt;TransferStatus&gt;
+  retryTransfer(id: string):       Promise&lt;{ queued: boolean; newAttempt: number }&gt;
+}</div>
+    <p style="color:var(--co-muted);margin-top:8px;font-size:13px">Tu tarea: implementar <span class="mono">TransferRepository.ts</span> con axios sobre estos métodos. El axiosClient ya tiene el interceptor de auth y el normalizador de errores.</p>
+  </div>
+</div>
+
+<!-- ===== MOCKUP ===== -->
+<div id="mockup" class="sec">
+  <p style="font-size:13px;color:var(--co-muted);margin-bottom:14px">Referencia visual — no es obligatorio replicar este diseño. Es para que entiendas los 4 estados y el nivel de fidelidad esperado.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <button class="tab active" id="mb-pending" onclick="setWidget('pending')" style="font-size:11px">pending</button>
+    <button class="tab" id="mb-processing" onclick="setWidget('processing')" style="font-size:11px">processing</button>
+    <button class="tab" id="mb-completed" onclick="setWidget('completed')" style="font-size:11px">completed</button>
+    <button class="tab" id="mb-failed" onclick="setWidget('failed')" style="font-size:11px">failed (retryable)</button>
+    <button class="tab" id="mb-loading" onclick="setWidget('loading')" style="font-size:11px">loading</button>
+    <button class="tab" id="mb-degraded" onclick="setWidget('degraded')" style="font-size:11px">503 degradado</button>
+  </div>
+  <div class="device">
+    <div id="widget-output"></div>
+  </div>
+</div>
+
+<!-- ===== FASES ===== -->
+<div id="fases" class="sec">
+  <div class="phase-block">
+    <div class="phase-head">
+      <div class="phase-n">1</div>
+      <div class="phase-title">Repository + axiosClient</div>
+      <div class="phase-time">0 – 10 min</div>
+    </div>
+    <div class="phase-body">
+      <p style="font-size:13px;color:var(--co-muted);margin-bottom:10px">Implementar los 3 métodos del <span class="mono">TransferRepository</span> usando el axiosClient ya configurado.</p>
+      <div class="rb-row"><div class="rb-text">Repository implementa la interfaz sin <span class="mono">any</span><div class="rb-hint">señal: retorna Promise tipados, no Promise&lt;any&gt;</div></div><div class="rb-pts">15 pts</div></div>
+      <div class="rb-row"><div class="rb-text">Manejo de errores — no deja que AxiosError llegue crudo al composable<div class="rb-hint">señal: catch que relanza como ApiError tipado</div></div><div class="rb-pts">10 pts</div></div>
+      <div class="rb-row"><div class="rb-text">Sabe explicar por qué el Repository y no axios directo<div class="rb-hint">señal: testabilidad, inversión de dependencias, mock en tests</div></div><div class="rb-pts">10 pts</div></div>
+    </div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-head">
+      <div class="phase-n">2</div>
+      <div class="phase-title">Composable useTransferStatus + Store</div>
+      <div class="phase-time">10 – 22 min</div>
+    </div>
+    <div class="phase-body">
+      <p style="font-size:13px;color:var(--co-muted);margin-bottom:10px">Polling cada 4s con cleanup correcto. Store con <span class="mono">appendStatusSnapshot</span> y <span class="mono">triggerRetry</span>.</p>
+      <div class="rb-row"><div class="rb-text">Cleanup en <span class="mono">onUnmounted</span> — clearInterval o similar<div class="rb-hint">señal: no memory leak si el componente se desmonta a mitad del interval</div></div><div class="rb-pts">20 pts</div></div>
+      <div class="rb-row"><div class="rb-text">Degraded mode — para el polling después de 3 errores 503 consecutivos<div class="rb-hint">señal: no queda en loop infinito, comunica al usuario</div></div><div class="rb-pts">15 pts</div></div>
+      <div class="rb-row"><div class="rb-text">Store acumula snapshots sin duplicados<div class="rb-hint">señal: compara status del último snapshot antes de hacer push</div></div><div class="rb-pts">10 pts</div></div>
+    </div>
+  </div>
+
+  <div class="phase-block">
+    <div class="phase-head">
+      <div class="phase-n">3</div>
+      <div class="phase-title">Componente TransferStatusWidget</div>
+      <div class="phase-time">22 – 30 min</div>
+    </div>
+    <div class="phase-body">
+      <p style="font-size:13px;color:var(--co-muted);margin-bottom:10px">Renderizar los 4 estados, skeleton loading, botón retry condicional. Libre en el diseño.</p>
+      <div class="rb-row"><div class="rb-text">Narrowing correcto del discriminated union<div class="rb-hint">señal: accede a txId solo dentro del branch completed — sin casting</div></div><div class="rb-pts">15 pts</div></div>
+      <div class="rb-row"><div class="rb-text">Ningún estado deja pantalla vacía<div class="rb-hint">señal: loading, error, degradado, empty — todos cubiertos</div></div><div class="rb-pts">10 pts</div></div>
+      <div class="rb-row"><div class="rb-text">Retry button protegido contra doble click<div class="rb-hint">señal: disabled mientras isRetrying === true en el store</div></div><div class="rb-pts">5 pts</div></div>
+    </div>
+  </div>
+
+  <div class="surprise-block">
+    <div class="surprise-head">Cambio sorpresa — min 20 (mientras trabaja en el componente)</div>
+    <div class="surprise-body">"Oye, el PM acaba de pedir que el widget también vaya en la app móvil de Cobre en Ionic + Capacitor. Y quieren un timeline visual con los últimos 3 snapshots de estado. No tienes que implementarlo ahora — solo explícame cómo cambiarías tu arquitectura."</div>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+      <span class="badge b-green">reutiliza historial del store</span>
+      <span class="badge b-amber">restricciones de network en Capacitor</span>
+      <span class="badge b-red">red flag: quiere reescribir todo</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <h2>Score</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">
+      <div style="background:var(--co-green-dim);border:1px solid var(--co-green);border-radius:8px;padding:10px 12px;text-align:center"><div style="font-size:11px;color:var(--co-green);margin-bottom:4px;font-family:var(--co-mono)">110–130</div><div style="font-size:13px;font-weight:600;color:var(--co-green)">Contratar</div></div>
+      <div style="background:var(--co-amber-dim);border:1px solid var(--co-amber);border-radius:8px;padding:10px 12px;text-align:center"><div style="font-size:11px;color:var(--co-amber);margin-bottom:4px;font-family:var(--co-mono)">80–109</div><div style="font-size:13px;font-weight:600;color:var(--co-amber)">2da ronda</div></div>
+      <div style="background:#1A1F2B;border:1px solid #374151;border-radius:8px;padding:10px 12px;text-align:center"><div style="font-size:11px;color:var(--co-muted);margin-bottom:4px;font-family:var(--co-mono)">50–79</div><div style="font-size:13px;font-weight:600;color:var(--co-muted)">Mid, no senior</div></div>
+      <div style="background:var(--co-red-dim);border:1px solid var(--co-red);border-radius:8px;padding:10px 12px;text-align:center"><div style="font-size:11px;color:var(--co-red);margin-bottom:4px;font-family:var(--co-mono)">&lt; 50</div><div style="font-size:13px;font-weight:600;color:var(--co-red)">No avanzar</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab:not([id^="mb-"])').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('on');
+  const map={brief:0,estados:1,mockup:2,fases:3};
+  document.querySelectorAll('.tab:not([id^="mb-"])')[map[id]].classList.add('active');
+}
+
+const widgets = {
+  loading: () => `
+    <div class="w-card">
+      <div class="skeleton-line" style="width:40%"></div>
+      <div class="skeleton-line" style="width:70%;height:28px;margin:10px 0"></div>
+      <div class="skeleton-line" style="width:55%;height:8px"></div>
+      <div class="progress-track"><div class="progress-fill pf-pending" style="width:20%;background:var(--co-border)"></div></div>
+      <div class="skeleton-line" style="width:50%"></div>
+      <div class="skeleton-line" style="width:35%;height:8px"></div>
+    </div>`,
+
+  pending: () => `
+    <div class="w-card">
+      <div class="w-top">
+        <div>
+          <div class="w-amount">$4.500.000</div>
+          <div class="w-currency">COP</div>
+          <div class="w-to">Bancolombia · ****3421 · Distribuciones Pérez</div>
+        </div>
+        <div class="status-pill sp-pending"><div class="dot-pill dot-pending"></div>pending</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill pf-pending"></div></div>
+      <div class="meta-row"><span class="meta-label">Creada</span><span class="meta-val">hace 2 min</span></div>
+      <div class="meta-row"><span class="meta-label">Estimado</span><span class="meta-val">~15 min</span></div>
+      <div class="meta-row"><span class="meta-label">Aprobado por</span><span class="meta-val">Carlos Mendoza</span></div>
+    </div>
+    <div class="w-card">
+      <div style="font-size:11px;color:var(--co-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Historial</div>
+      <div class="timeline-item"><div class="tl-dot" style="background:var(--co-gray)"></div><div><div class="tl-text">Transferencia creada</div><div class="tl-time">10:32 am</div></div></div>
+    </div>`,
+
+  processing: () => `
+    <div class="w-card">
+      <div class="w-top">
+        <div>
+          <div class="w-amount">$4.500.000</div>
+          <div class="w-currency">COP</div>
+          <div class="w-to">Bancolombia · ****3421 · Distribuciones Pérez</div>
+        </div>
+        <div class="status-pill sp-processing"><div class="dot-pill dot-processing"></div>processing</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill pf-processing"></div></div>
+      <div class="meta-row"><span class="meta-label">Intento</span><span class="meta-val">1 / 3</span></div>
+      <div class="meta-row"><span class="meta-label">Ref. banco</span><span class="meta-val">BCO-2024-88821</span></div>
+      <div class="meta-row"><span class="meta-label">Iniciado</span><span class="meta-val">hace 45s</span></div>
+    </div>
+    <div class="w-card">
+      <div style="font-size:11px;color:var(--co-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Historial</div>
+      <div class="timeline-item"><div class="tl-dot" style="background:var(--co-amber)"></div><div><div class="tl-text">Enviada al banco destino</div><div class="tl-time">10:34 am</div></div></div>
+      <div class="timeline-item"><div class="tl-dot" style="background:var(--co-gray)"></div><div><div class="tl-text">Transferencia creada</div><div class="tl-time">10:32 am</div></div></div>
+    </div>`,
+
+  completed: () => `
+    <div class="w-card" style="border-color:#064E3B">
+      <div class="w-top">
+        <div>
+          <div class="w-amount" style="color:var(--co-green)">$4.500.000</div>
+          <div class="w-currency">COP</div>
+          <div class="w-to">Bancolombia · ****3421 · Distribuciones Pérez</div>
+        </div>
+        <div class="status-pill sp-completed"><div class="dot-pill dot-completed"></div>completed</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill pf-completed"></div></div>
+      <div class="meta-row"><span class="meta-label">TX ID</span><span class="meta-val" style="color:var(--co-green)">TXN-2024-00441-CO</span></div>
+      <div class="meta-row"><span class="meta-label">Confirmado</span><span class="meta-val">10:37 am</span></div>
+      <div class="meta-row"><span class="meta-label">Monto</span><span class="meta-val">COP 4.500.000</span></div>
+    </div>
+    <div class="w-card">
+      <div style="font-size:11px;color:var(--co-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Historial</div>
+      <div class="timeline-item"><div class="tl-dot" style="background:var(--co-green)"></div><div><div class="tl-text">Confirmada por banco destino</div><div class="tl-time">10:37 am</div></div></div>
+      <div class="timeline-item"><div class="tl-dot" style="background:var(--co-amber)"></div><div><div class="tl-text">Enviada al banco destino</div><div class="tl-time">10:34 am</div></div></div>
+      <div class="timeline-item"><div class="tl-dot" style="background:var(--co-gray)"></div><div><div class="tl-text">Transferencia creada</div><div class="tl-time">10:32 am</div></div></div>
+    </div>`,
+
+  failed: () => `
+    <div class="w-card" style="border-color:#7F1D1D">
+      <div class="w-top">
+        <div>
+          <div class="w-amount">$4.500.000</div>
+          <div class="w-currency">COP</div>
+          <div class="w-to">Bancolombia · ****3421 · Distribuciones Pérez</div>
+        </div>
+        <div class="status-pill sp-failed"><div class="dot-pill dot-failed"></div>failed</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill pf-failed"></div></div>
+      <div class="meta-row"><span class="meta-label">Razón</span><span class="meta-val" style="color:var(--co-red)">Fondos insuficientes</span></div>
+      <div class="meta-row"><span class="meta-label">Código</span><span class="meta-val">INSUFFICIENT_FUNDS</span></div>
+      <div class="meta-row"><span class="meta-label">Reintentable</span><span class="meta-val" style="color:var(--co-green)">sí</span></div>
+      <button class="retry-btn">Reintentar transferencia</button>
+    </div>
+    <div class="w-card">
+      <div style="font-size:11px;color:var(--co-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Historial</div>
+      <div class="timeline-item"><div class="tl-dot" style="background:var(--co-red)"></div><div><div class="tl-text">Rechazada — fondos insuficientes</div><div class="tl-time">10:35 am</div></div></div>
+      <div class="timeline-item"><div class="tl-dot" style="background:var(--co-amber)"></div><div><div class="tl-text">Enviada al banco destino</div><div class="tl-time">10:34 am</div></div></div>
+    </div>`,
+
+  degraded: () => `
+    <div class="degraded-banner">
+      <div class="degraded-title">Servicio temporalmente no disponible</div>
+      <div class="degraded-sub">No pudimos actualizar el estado. Último dato: hace 1 min.</div>
+    </div>
+    <div class="w-card" style="opacity:.7">
+      <div class="w-top">
+        <div>
+          <div class="w-amount">$4.500.000</div>
+          <div class="w-currency">COP · último estado conocido</div>
+        </div>
+        <div class="status-pill sp-processing"><div class="dot-pill dot-processing"></div>processing</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill pf-processing"></div></div>
+    </div>
+    <button class="retry-btn" style="border-color:var(--co-amber);color:var(--co-amber)">Reintentar conexión</button>`
+};
+
+function setWidget(state) {
+  document.querySelectorAll('[id^="mb-"]').forEach(b=>b.classList.remove('active'));
+  document.getElementById('mb-'+state).classList.add('active');
+  document.getElementById('widget-output').innerHTML = widgets[state]();
+}
+setWidget('pending');
+</script>
